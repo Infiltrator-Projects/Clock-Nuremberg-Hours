@@ -1,23 +1,17 @@
-# Historical Nuremberg Great Clock: forensic audit, 27 October 2026
+# Findings for 1.0.19
 
-The provider was built and exercised independently on Linux x86-64 with GCC 13, GLib 2.80 and ICU 74.2 where applicable. Compilation, ABI integrity, model conformance and historical authority are separate findings.
+## Reproduced in 1.0.18
 
-`make check` runs 84 baseline regression cases plus 80 independently sourced model fixtures. Calendar providers also check the failure-output contract. The broader audit used the counts and limits in [FORENSIC-AUDIT.json](../FORENSIC-AUDIT.json).
+The former implementation recalculated the start of the current night at UTC midnight. On 16 January 2026 it stepped from 08:35:30 NUR-N to 08:05:30 NUR-N. On 20 July the step was forwards. Its direct formatter also modified the supplied buffer when capacity was insufficient, contrary to the documented failure contract.
 
-## Corrections
+## Resolution
 
-- NOAA fractional-year phase now uses 366 days in leap years.
+A compile-time month and day table determines scheduled boundaries. Before dawn the counter uses the previous evening’s start. All boundaries fall on apparent solar minutes, so the timer can refine the next numerical boundary without constructing labels. The formatter checks capacity before its first write.
 
-## Accuracy boundaries and unresolved findings
+The 1800–2199 comparison covered 146,097 UTC midnights. All 3,200 backward and 3,200 forward allocation jumps disappeared. All 146,097 midday samples still matched the fixed schedule and remained independent of user location. The 50 non-empty undersized buffers altered in the original test remained unchanged. The extended suite also checks the microsecond immediately before and at each transition on turning dates.
 
-- Numerical model/reconstruction, not an exact historical observing practice or precision ephemeris. See the measured astronomy errors in the full audit.
-- Fixed modern seasonal projection of the 1488 Wendetage schedule, not a documentary reconstruction of every historical year or manual clock adjustment.
-- Finite sampled checks establish only the stated model/ranges. They do not certify every historical region, all translations, every host ICU/CLDR release, or another operating system/architecture.
+## Limits
 
-## Provenance and reproducibility
+Counting from the preceding evening is an explicit interpretation. The resulting 30-minute difference before dawn on turning dates is deliberate. The guide records the projected timetable, without claiming an exact historical observation.
 
-The original Common 1.19.78 source remains unchanged. Source-manifest hashes describe the initial extraction; subsequent corrections are recorded by Git and this audit. Original copy-comparison results are historical evidence of the extraction, not a claim that corrected code remains behavior-identical to Common.
-
-14 baseline observations changed following documented corrections. Independent model/contract fixtures cover those bug classes.
-
-Relevant authorities: [calendrical](https://reingold.co/calendars.shtml), [convertdate](https://convertdate.readthedocs.io/), [ICU](https://unicode-org.github.io/icu/userguide/datetime/calendar/), [NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), [USNO](https://aa.usno.navy.mil/faq/GAST), [NAOJ](https://eco.mtk.nao.ac.jp/koyomi/wiki/C7F6CCC02FCCEBCCC0A4C8C6FCCAEB.html), [BWC](https://bahai-library.com/pdf/uhj/uhj_bahai_dates_172-221.pdf), [HKO](https://www.hko.gov.hk/en/gts/time/conversion.htm), [KASI](https://astro.kasi.re.kr/life/pageView/5?search_year=2017&search_month=02&search_dp=1&search_check=G), [HijriDate](https://hijridate.readthedocs.io/en/stable/background.html), [Persian](https://github.com/unicode-org/icu/blob/main/icu4c/source/i18n/persncal.cpp).
+[Previous audit](https://github.com/Infiltrator-Projects/Clock-Nuremberg-Hours/tree/3d78c0a9332ba04ed2f5642bff26d35380148960/docs/FORENSIC-AUDIT.md) · [Test method](VALIDATION.md) · [Measurements](COMPARISON.md)

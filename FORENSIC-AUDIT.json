@@ -1,56 +1,10 @@
 {
-  "date": "2026-10-27",
-  "repository": "Clock-Nuremberg-Hours",
   "id": "nuremberg-hours",
-  "name": "Historical Nuremberg Great Clock",
-  "kind": "clock",
-  "base_commit": "c42e716168fa9746e46b09745fc71a4de5b4d327",
-  "model_checks": {
-    "repository": "Clock-Nuremberg-Hours",
-    "id": "nuremberg-hours",
-    "format_cases": 2800,
-    "format_failures": 0,
-    "tick_cases": 200,
-    "tick_failures": 0
-  },
-  "navigation": null,
-  "external_comparisons": [],
-  "undefined_behavior_and_invariants": {
-    "repository": "Clock-Nuremberg-Hours",
-    "operations": 6072,
-    "invariant_failures": 0,
-    "exit": 0
-  },
-  "locale_rendering": {
-    "locales": 13,
-    "cases": 156,
-    "failures": 0
-  },
-  "independent_fixture_count": 80,
-  "authority_fixture_count": 0,
-  "corrections": [
-    "NOAA fractional-year phase now uses 366 days in leap years."
-  ],
-  "limitations": [
-    "Numerical model/reconstruction, not an exact historical observing practice or precision ephemeris. See the measured astronomy errors in the full audit.",
-    "Fixed modern seasonal projection of the 1488 Wendetage schedule, not a documentary reconstruction of every historical year or manual clock adjustment.",
-    "Finite sampled checks establish only the stated model/ranges. They do not certify every historical region, all translations, every host ICU/CLDR release, or another operating system/architecture."
-  ],
-  "source_changes": [
-    "src/temporal_solar_compact.h"
-  ],
-  "baseline_cases_updated": 14,
-  "references": {
-    "calendrical": "https://reingold.co/calendars.shtml",
-    "convertdate": "https://convertdate.readthedocs.io/",
-    "ICU": "https://unicode-org.github.io/icu/userguide/datetime/calendar/",
-    "NOAA": "https://gml.noaa.gov/grad/solcalc/solareqns.PDF",
-    "USNO": "https://aa.usno.navy.mil/faq/GAST",
-    "NAOJ": "https://eco.mtk.nao.ac.jp/koyomi/wiki/C7F6CCC02FCCEBCCC0A4C8C6FCCAEB.html",
-    "BWC": "https://bahai-library.com/pdf/uhj/uhj_bahai_dates_172-221.pdf",
-    "HKO": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
-    "KASI": "https://astro.kasi.re.kr/life/pageView/5?search_year=2017&search_month=02&search_dp=1&search_check=G",
-    "HijriDate": "https://hijridate.readthedocs.io/en/stable/background.html",
-    "Persian": "https://github.com/unicode-org/icu/blob/main/icu4c/source/i18n/persncal.cpp"
-  }
+  "baseline": "3d78c0a9332ba04ed2f5642bff26d35380148960",
+  "baseline_version": "1.0.18",
+  "version": "1.0.19",
+  "finding": "The former implementation recalculated the start of the current night at UTC midnight. On 16 January 2026 it stepped from 08:35:30 NUR-N to 08:05:30 NUR-N. On 20 July the step was forwards. Its direct formatter also modified the supplied buffer when capacity was insufficient, contrary to the documented failure contract.",
+  "design": "A compile-time month and day table determines scheduled boundaries. Before dawn the counter uses the previous evening’s start. All boundaries fall on apparent solar minutes, so the timer can refine the next numerical boundary without constructing labels. The formatter checks capacity before its first write.",
+  "comparison": "The 1800–2199 comparison covered 146,097 UTC midnights. All 3,200 backward and 3,200 forward allocation jumps disappeared. All 146,097 midday samples still matched the fixed schedule and remained independent of user location. The 50 non-empty undersized buffers altered in the original test remained unchanged. The extended suite also checks the microsecond immediately before and at each transition on turning dates.",
+  "limitations": "Counting from the preceding evening is an explicit interpretation. The resulting 30-minute difference before dawn on turning dates is deliberate. The guide records the projected timetable, without claiming an exact historical observation."
 }

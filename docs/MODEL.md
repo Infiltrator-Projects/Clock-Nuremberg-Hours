@@ -1,42 +1,40 @@
-# Historical Nuremberg Great Clock — computational and historical model
+# The Nuremberg Great Clock
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `nuremberg-hours` |
-| Resource kind | `clock` |
-| Canonical compiled name | `Historical Nuremberg Great Clock.so` |
-| Intended installation | `/System/Resources/Clocks/Historical Nuremberg Great Clock.so` |
+`nuremberg-hours` projects the repository's 1488 Julian turning dates onto their Gregorian seasonal equivalents, nine days later at that epoch. It repeats the following 16 dates each year. Month and day stay fixed across leap years. The projection models a civic timetable. The separate local solar clock answers a different question.
 
-## Maintained model
+| From | Day hours | Scheduled start | Scheduled end |
+|---|---:|---:|---:|
+| 16 January | 9 | 07:30 | 16:30 |
+| 6 February | 10 | 07:00 | 17:00 |
+| 23 February | 11 | 06:30 | 17:30 |
+| 12 March | 12 | 06:00 | 18:00 |
+| 28 March | 13 | 05:30 | 18:30 |
+| 14 April | 14 | 05:00 | 19:00 |
+| 2 May | 15 | 04:30 | 19:30 |
+| 24 May | 16 | 04:00 | 20:00 |
+| 20 July | 15 | 04:30 | 19:30 |
+| 11 August | 14 | 05:00 | 19:00 |
+| 29 August | 13 | 05:30 | 18:30 |
+| 14 September | 12 | 06:00 | 18:00 |
+| 1 October | 11 | 06:30 | 17:30 |
+| 17 October | 10 | 07:00 | 17:00 |
+| 5 November | 9 | 07:30 | 16:30 |
+| 25 November | 8 | 08:00 | 16:00 |
 
-Nürnberg Great Clock fixed civic Wendetage based on a documented 1488 Julian schedule; separate day/night allocation.
+## Solar scale
 
-## Historical scope / fidelity limitation
+All table times are apparent solar time at 11.0767 degrees east. Add 240 seconds per degree east to UTC and apply the compact NOAA equation of time in seconds. Its fractional year uses the actual Gregorian year length. The user's location, civil offset and daylight saving have no effect. Inputs are signed 64-bit UTC microseconds and finite coordinate placeholders.
 
-**Implemented interpretation:** Historical Nürnberg Great Clock.
+The scheduled day begins at `(24 − day hours) / 2` and ends that many hours before midnight. At the first instant of daytime the counter is zero with suffix `NUR-D`. At scheduled dusk it resets to zero with `NUR-N`. The seconds option adds the last field. Vertical mode separates each field and suffix with a newline.
 
-**Fidelity boundary:** Modern annual projection of a documented civic schedule; user coordinates do not change it.
+## A night belongs to the evening that began it
 
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
+From 15 to 16 January, dusk is 16:00 and the next start is 07:30. The night therefore lasts 15½ apparent hours. At 00:00 apparent solar time, eight hours of that night have elapsed. Using 16 January's later dusk to reconstruct the previous evening would discard 30 minutes. This revision keeps the actual scheduled start of the interval. It deliberately changes early-morning readings on turning dates. On ordinary dates the night lasts the complement of the scheduled day.
 
-## Observable behaviour
+The convention preserves elapsed time through the 16 annual allocation changes. It does not establish exactly how a keeper adjusted any historical instrument.
 
-The clock owns both its notation and next-visible-tick scheduling. It does not require user-supplied geographic coordinates for its stated model. Elapsed-duration calculations in Common do not provide a fallback absolute clock-face implementation.
+## Timer
 
-## Unsupported inputs and reproducibility
+All day and night boundaries are on whole solar minutes. The timer looks for the first changed apparent second or minute on the caller's millisecond grid. The compact equation's harmonic derivative bounds drift below 0.0004 seconds per second. A two-millisecond margin for seconds and 26 milliseconds for minutes bracket the crossing. January transitions are split at the UTC year boundary to accommodate the change of the fractional-year denominator. The final supported timestamp clips the search. If there is no representable change, the callback fails without writing a delay.
 
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source provenance
-
-The original Common 1.19.78 extraction is historical evidence. Current builds use the authoritative pinned Common submodule. See [source record](../SOURCE.md) and [recorded results](../VALIDATION-RESULTS.json). The operational model, worked examples and limitations are maintained in [GUIDE.json](GUIDE.json).
+[Original civic schedule](https://github.com/Infiltrator-Projects/Clock-Nuremberg-Hours/blob/3d78c0a9332ba04ed2f5642bff26d35380148960/docs/GUIDE.json) · [NOAA solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) · [Independent tests](../tests/reference.hpp)

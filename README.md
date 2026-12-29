@@ -1,60 +1,46 @@
 # Historical Nuremberg Great Clock
 
-**InfiltratorOS clock resource** · **Stable ID:** `nuremberg-hours` · **Module:** `Historical Nuremberg Great Clock.so`
+Count scheduled day and night hours on the historical Nuremberg Great Clock. The fixed city longitude and 16 annual turning dates govern the display.
 
-Nürnberg Great Clock fixed civic Wendetage based on a documented 1488 Julian schedule; separate day/night allocation.
+On a 16-hour day, noon reads **08:00 NUR-D** and the counter resets to **00:00 NUR-N** at 20:00 apparent solar time. The night keeps its original start when the next day has a different allocation. Civil offsets and user coordinates leave this fixed-city clock unchanged.
 
-**Historical scope/accuracy:** Modern annual projection of a documented civic schedule; user coordinates do not change it.
+[Illustrated guide](docs/GUIDE.pdf) · [How it works](docs/MODEL.md) · [Comparison with 1.0.18](docs/COMPARISON.md) · [Releases](https://github.com/Infiltrator-Projects/Clock-Nuremberg-Hours/releases)
 
-**Intended installation:** `/System/Resources/Clocks/Historical Nuremberg Great Clock.so` (case-sensitive)
+## Compatibility
 
-The clock owns both its notation and next-visible-tick scheduling. It does not require user-supplied geographic coordinates for its stated model. Elapsed-duration calculations in Common do not provide a fallback absolute clock-face implementation.
+| Item | Value |
+|---|---|
+| Stable ID | `nuremberg-hours` |
+| Interface | Infiltratr temporal clock provider v1, two C entry points |
+| Installed module | `/System/Resources/Clocks/Historical Nuremberg Great Clock.so` |
+| Installed manual | `/System/Resources/Documentation/Clock-Nuremberg-Hours.pdf` |
+| Runtime dependencies | None |
+| Language | C++20 |
 
-## Status
+## Build and test
 
-**Independent source, native installation and releases.** This repository contains the implementation of `nuremberg-hours`, the supporting code it needs, a one-provider `Makefile` and focused regression fixtures. The initial extraction was based on Common 1.19.78; current builds link the authoritative Common submodule pinned by the Makefile.
+Use Linux with Git, GCC and G++, Make, binutils, Bash and Debian packaging tools. Initialise the pinned Common submodule for the ABI, build utilities and independent consumer tests.
 
-Run `make` to produce `build/Historical Nuremberg Great Clock.so` and `make check` to run this provider's checks. Builds compile a pinned Common static archive from the `common` submodule. Run `git submodule update --init -- common` to initialise that dependency before building. Independent releases now provide a portable amd64 Debian package, a lightweight hardware-native network installer; GitHub supplies the automatic tag source ZIP. The original Common source is retained.
+```sh
+git submodule update --init -- common
+make -j4
+make check
+make audit-authorities
+make sanitise
+```
 
-See [source provenance and build details](SOURCE.md), [source manifest](SOURCE-MANIFEST.json) and [recorded validation](VALIDATION-RESULTS.json).
+The default output is `build/Historical Nuremberg Great Clock.so`. The original 164 fixtures remain unchanged. The [extended tests](docs/VALIDATION.md) compare the installed interface with a separate calculation. A reference comparison checks the documented model, with the [historical and numerical limits](docs/FORENSIC-AUDIT.md) shown separately.
 
-## Documentation
+## Packages
 
-- [Model and evidence](docs/MODEL.md)
-- [Architecture and ownership](docs/ARCHITECTURE.md)
-- [Validation requirements](docs/VALIDATION.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Documentation index](docs/README.md)
+`make release` creates a portable amd64 Debian package and an exact-source native installer in an empty `dist/`. The installer builds for the local CPU, trains a two-pass profile and installs through the package manager. To build into a folder without installing, use the following command with the matching installer.
 
-## Existing authoritative sources
+```sh
+bash clock-nuremberg-hours-1.0.19-native-installer.run --profile aggressive --build-only --output ./packages
+```
 
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
+The native version has a `+native1` suffix. Both packages own only the two files listed above and support transfer from `infiltrator-calendar-resources`. [Packaging and ownership tests](docs/PACKAGING.md) cover the system worker, upgrade and removal.
 
-## Independent forensic audit
+The pinned Common renderer creates the manual from [GUIDE.json](docs/GUIDE.json). The [vector illustration](docs/ILLUSTRATION.svg) shows the daytime and night-time intervals on a sixteen-hour day. Both packages verify the reviewed PDF byte for byte.
 
-See [audit findings](docs/FORENSIC-AUDIT.md) for corrections, numerical-model limits and unresolved authority disagreements. A successful build is not a historical-accuracy certificate.
-
-## Release and installation
-
-Run `make release` to qualify and create exactly two uploaded assets in `dist/`: a portable amd64 `.deb` and a text-only `-native-installer.run`. Linux releases are built and installed by GitHub Actions before publication.
-
-Run the downloaded `.run --profile aggressive` as an ordinary user. It provisions missing build prerequisites, compiles for the local CPU with `-O3`, LTO and measured two-pass PGO, checks the final module, then installs a native Debian package through sudo. InfiltratorOS invokes `--profile aggressive --system-package-mode` from its serialized installation worker. `--build-only --output DIRECTORY` qualifies a native package without installing it.
-
-Each package owns only this provider and its passive documentation. Its `Replaces` declaration transfers this module from `infiltrator-calendar-resources` on existing machines; other modules and Common source remain intact. Native package versions use `+native1` so a same-version generic package does not replace a local optimized build. See [packaging details](docs/PACKAGING.md).
-
-## Two installed clock files
-
-The installation owns the .so under /System/Resources/Clocks/ and the
-illustrated public PDF under /System/Resources/Documentation/Clock-Nuremberg-Hours.pdf.
-Engineering documentation and audit evidence remain in GitHub; dpkg
-preserves native build metadata without installed BUILD-INFO.
-
-The native RUN downloads the exact provider commit and pinned Common submodule, verifies their identities and builds locally. No source or binary payload is embedded.
-
-## User manual
-
-The installed PDF is generated from [docs/GUIDE.json](docs/GUIDE.json) using the pinned Common renderer.
+[Documentation index](docs/README.md) · [Source and provenance](SOURCE.md) · [GPL-3.0-or-later](LICENSE)

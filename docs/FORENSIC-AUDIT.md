@@ -1,3 +1,5 @@
+> Historical record from an earlier revision. Its test paths, dependencies and results belong to that revision. See the [current reference and test scope](reference/COVERAGE.md).
+
 # Findings for 1.0.19
 
 ## Reproduced in 1.0.18

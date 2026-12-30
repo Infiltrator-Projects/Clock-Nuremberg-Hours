@@ -1,85 +1,66 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-// Independent oracle. Gregorian conversions and trigonometry use the
-// host's standard library in the test executable only.
 #include <cmath>
-#include <ctime>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
+#include <chrono>
 #include <numbers>
+#include <bitset>
 #include <string>
-#include <optional>
-
-namespace ref {
-using Time = std::int64_t;
-inline constexpr Time day = 86'400'000'000;
-inline constexpr Time second = 1'000'000;
-inline constexpr Time epoch = 1704067200000000LL; // 1 January 2024
-inline constexpr double pi = std::numbers::pi;
-
-struct Solar {
-    std::tm date{};
-    double gamma;
-    double minutes;
-    double utc;
-    explicit Solar(Time t)
-    {
-        const std::time_t s = t/second - (t%second < 0);
-        if (!gmtime_r(&s,&date)) std::abort();
-        const int y = date.tm_year+1900;
-        const int days = 365 + (y%4==0 && (y%100!=0 || y%400==0));
-        const auto f = (t%second + second)%second;
-        utc = date.tm_hour*3600 + date.tm_min*60 + date.tm_sec + f/1e6;
-        gamma = 2*pi*(date.tm_yday + (utc-43200)/86400) / days;
-        minutes = 229.18*(0.000075+0.001868*std::cos(gamma)-0.032077*std::sin(gamma)
-                         -0.014615*std::cos(2*gamma)-0.040849*std::sin(2*gamma));
-    }
-};
-inline constexpr auto id = "nuremberg-hours";
-inline constexpr auto name = "Historical Nuremberg Great Clock";
-inline constexpr bool location = false;
-inline constexpr Time first = INT64_MIN, last = INT64_MAX;
-
-// One-based ordinals from the original guide. The production table uses
-// calendar dates, so these independent encodings catch leap-day mistakes.
-inline int allocation(const std::tm &date,int offset)
-{
-    constexpr int thresholds[] = {16,37,54,71,87,104,122,144,201,223,241,257,274,290,309,329};
-    const int y=date.tm_year+1900;
-    const bool leap = y%4==0 && (y%100!=0 || y%400==0);
-    int count=8;
-    for (int day_of_year:thresholds) {
-        if (date.tm_yday+1+offset < day_of_year+(leap&&day_of_year>=71)) break;
-        count += day_of_year<=144 ? 1 : -1;
-    }
-    return count;
+#include <cstdint>
+using S=std::string;
+using Time=std::int64_t;
+struct Input { Time time; int offset; double north,east; bool fine,vertical; };
+constexpr Time day=86400000000LL, second=1000000;
+Time mod(Time t,Time unit) {return (t%unit+unit)%unit;}
+Time floor_div(Time t,Time unit) {return t/unit-(t%unit<0);}
+S pad(Time n,int width=2){
+    auto t=std::to_string(n);
+    while(int(t.size())<width) t.insert(t.begin(),'0');
+    return t;
+}
+S hms(Time s,Input x) {
+    const char sep=x.vertical?'\n':':';
+    return pad(s/3600)+sep+pad(s/60%60)+(x.fine?sep+pad(s%60):"");
+}
+// UTC ordinal from the standard civil calendar, with long-double harmonics.
+using Real=long double;
+constexpr Real rad=std::numbers::pi_v<Real>/180;
+struct Solar {Real equation,delta;};
+Solar sun(Time days, Real fraction) {
+    using namespace std::chrono;
+    sys_days now{std::chrono::days{days}};
+    auto y=year_month_day(now).year();
+    auto start=sys_days(y/January/1),end=sys_days((y+years{1})/January/1);
+    Real g=360*rad*((now-start).count()+fraction-0.5L)/(end-start).count();
+    auto c=[&](int n){return std::cos(g*n);};
+    auto s=[&](int n){return std::sin(g*n);};
+    return {229.18L*(75+1868*c(1)-32077*s(1)-14615*c(2)-40849*s(2))/1e6L,
+            (6918-399912*c(1)+70257*s(1)-6758*c(2)+907*s(2)-2697*c(3)+1480*s(3))/1e6L};
+}
+Real cosine(Real latitude,Real altitude,Real delta) {
+    auto a=std::sin(altitude*rad)-std::sin(latitude*rad)*std::sin(delta);
+    auto b=std::cos(latitude*rad)*std::cos(delta);
+    return std::abs(b)<1e-12L ? (a<0?-2:2) : a/b;
+}
+Real apparent(Input x,Real east) {
+    const Real f=Real(mod(x.time,day))/day;
+    return f*86400+east*240+60*sun(floor_div(x.time,day),f).equation;
 }
 
-struct Value {
-    int elapsed;
-    bool daylight;
-    explicit Value(Time t,double=0,double=0)
-    {
-        const Solar sun(t);
-        const int phase=static_cast<int>(sun.utc+11.0767*240+sun.minutes*60);
-        const int start=(24-allocation(sun.date,0))*1800;
-        const int end=86400-start;
-        daylight=phase>=start && phase<end;
-        if (daylight) elapsed=phase-start;
-        else if (phase>=end) elapsed=phase-end;
-        else elapsed=phase+(24-allocation(sun.date,-1))*1800;
-    }
-
-    int key(bool fine) const { return (daylight?86400:0)+elapsed/(fine?1:60); }
-
-    std::string display(bool fine, bool vertical) const
-    {
-        char text[64]{};
-        const char sep = vertical?'\n':':';
-        std::snprintf(text,sizeof text,"%02d%c%02d%c%02d",elapsed/3600,sep,elapsed/60%60,sep,elapsed%60);
-        if (!fine) text[5]=0;
-        return std::string(text)+(vertical?"\n":" ")+(daylight?"NUR-D":"NUR-N");
-    }
-};
-} // namespace ref
+S reading(Input x) {
+    [[maybe_unused]] const S gap=x.vertical?"\n":" ",dot=x.vertical?"\n":" · ",sep=x.vertical?"\n":":";
+    [[maybe_unused]] const Time local=mod(x.time%day+second*x.offset,day);
+    auto turning=[](Time n){
+        using namespace std::chrono;
+        year_month_day date{sys_days{days{n}}};
+        int mmdd=int(unsigned(date.month())*100+unsigned(date.day()));
+        constexpr int dates[]={116,206,223,312,328,414,502,524,720,811,829,914,1001,1017,1105,1125};
+        int k=int(std::upper_bound(std::begin(dates),std::end(dates),mmdd)-std::begin(dates));
+        return (4+0.5L*std::abs(k-8))*3600;
+    };
+    auto j=floor_div(x.time,day);
+    Real phase=apparent(x,11.0767L);
+    Real dawn=turning(j),dusk=86400-dawn;
+    bool light=phase>=dawn && phase<dusk;
+    Real start=phase<dawn ? -turning(j-1) : light?dawn:dusk;
+    return hms(Time(phase-start),x)+gap+(light?"NUR-D":"NUR-N");
+}

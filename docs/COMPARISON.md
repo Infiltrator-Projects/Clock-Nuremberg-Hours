@@ -1,3 +1,5 @@
+> These timings describe a prior release. For the current workload see the [benchmark procedure](reference/REBUILD.md).
+
 # Historical Nuremberg Great Clock comparison
 
 The original was the [published portable 1.0.18 package](https://github.com/Infiltrator-Projects/Clock-Nuremberg-Hours/releases/tag/v1.0.18). The comparison used the stripped module from a local portable 1.0.19 package. The original archive matched its GitHub release digest.

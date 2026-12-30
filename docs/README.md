@@ -1,11 +1,5 @@
-# Documentation
+# Historical Nuremberg Great Clock documentation
 
-- [Reading the clock](GUIDE.pdf)
-- [Mathematical model](MODEL.md)
-- [Component responsibilities](ARCHITECTURE.md)
-- [Forensic findings](FORENSIC-AUDIT.md)
-- [Tests](VALIDATION.md) and [benchmarks](COMPARISON.md)
-- [Package and manual production](PACKAGING.md)
-- [Engineering principles](PHILOSOPHY.md)
-- [Future qualification](ROADMAP.md)
-- [Source history](../SOURCE.md)
+[Reference edition](reference/README.md) · [Independent reconstruction](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md) · [Illustrated guide](GUIDE.pdf)
+
+Earlier forensic, packaging and performance records describe the revisions on which they were produced. Use the reference edition for the current rules and qualification commands.

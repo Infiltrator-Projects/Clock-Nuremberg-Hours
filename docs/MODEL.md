@@ -1,6 +1,6 @@
 # Historical Nuremberg Great Clock · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 The Nuremberg Great Clock, Große Uhr, counted equal hours anew at the beginning of daytime and of night. The length of each part changed at particular dates. This reconstruction uses a repeating civic schedule at the city meridian. It is useful for interpreting records that mention a day or night hour.
 

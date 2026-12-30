@@ -27,7 +27,7 @@ constexpr Real rad=std::numbers::pi_v<Real>/180;
 struct Solar {Real equation,delta;};
 Solar sun(Time days, Real fraction) {
     using namespace std::chrono;
-    sys_days now{std::chrono::days{days}};
+    sys_days now{std::chrono::days{10957+mod(days-10957,146097)}};
     auto y=year_month_day(now).year();
     auto start=sys_days(y/January/1),end=sys_days((y+years{1})/January/1);
     Real g=360*rad*((now-start).count()+fraction-0.5L)/(end-start).count();
@@ -51,7 +51,7 @@ S reading(Input x) {
     [[maybe_unused]] const Time local=mod(x.time%day+second*x.offset,day);
     auto turning=[](Time n){
         using namespace std::chrono;
-        year_month_day date{sys_days{days{n}}};
+        year_month_day date{sys_days{days{10957+mod(n-10957,146097)}}};
         int mmdd=int(unsigned(date.month())*100+unsigned(date.day()));
         constexpr int dates[]={116,206,223,312,328,414,502,524,720,811,829,914,1001,1017,1105,1125};
         int k=int(std::upper_bound(std::begin(dates),std::end(dates),mmdd)-std::begin(dates));

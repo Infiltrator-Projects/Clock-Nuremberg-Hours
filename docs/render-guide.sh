@@ -51,4 +51,4 @@ while IFS= read -r label; do
 done < "$work/labels"
 mkdir -p build
 install -m644 "$work/guide.pdf" build/GUIDE.pdf
-echo 'Review build/GUIDE.pdf before copying it to docs/GUIDE.pdf.'
+echo 'build/GUIDE.pdf is the single-page illustration. Keep the full manual in docs/GUIDE.pdf.'

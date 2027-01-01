@@ -35,7 +35,7 @@ install -Dm644 docs/GUIDE.pdf "$manual"
 cmp docs/GUIDE.pdf "$manual"
 bash tools/check-elf.sh "$lib"
 arch=$(dpkg --print-architecture)
-package="infiltrator-${repository,,}"
+package="${repository,,}"
 pgo=disabled
 if [[ $profile == aggressive ]]; then pgo=trained-two-pass; fi
 flags=$(<"$build/.compile-options")

@@ -7,7 +7,6 @@
   "model": "Night counts from the previous evening until the scheduled day begins. A turning date can shorten or extend the night by 30 minutes.",
   "limits": "The clock uses Nuremberg at 11.0767 degrees east. Travel, time zones and daylight saving have no effect. Apparent solar time is approximate.",
   "sources": [
-    "Nuremberg Great Clock, 1488 turning dates in docs/MODEL.md",
-    "NOAA Global Monitoring Laboratory, General Solar Position Calculations"
+    "Nuremberg Great Clock, 1488 turning dates in docs/MODEL.md"
   ]
 }

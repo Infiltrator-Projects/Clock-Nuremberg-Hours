@@ -32,8 +32,8 @@
   ],
   "runtime_dependencies": [],
   "installed_files": [
-    "/System/Resources/Clocks/Historical Nuremberg Great Clock.so",
-    "/System/Resources/Documentation/Clock-Nuremberg-Hours.pdf"
+    "/System/Libraries/Clocks/Historical Nuremberg Great.so",
+    "/System/Resources/Manuals/Clocks/Historical Nuremberg Great.pdf"
   ],
   "source_origin": "8d60662114e3052380f6f88ad3cacd9732ae7131"
 }

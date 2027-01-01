@@ -23,3 +23,7 @@ The portable resource is `build/Historical Nuremberg Great Clock.so`. Use `make 
 ## Model boundary
 
 The dates use the repository’s 1488 Julian schedule shifted nine days to Gregorian seasonal positions and repeated by month and day. This is a reconstruction. It does not identify every historical maintenance practice. Ignore user coordinates and the civil offset.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Clocks/Historical Nuremberg Great.so` and `/System/Resources/Manuals/Clocks/Historical Nuremberg Great.pdf`. The package identifier remains `clock-nuremberg-hours`.
